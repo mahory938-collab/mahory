@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/layout/app-shell";
@@ -60,12 +60,18 @@ export const Route = createFileRoute("/_authenticated/usuarios")({
 });
 
 function UsuariosPage() {
-  const { user } = useAuth();
+  const { user, can, isLoading: authLoading } = useAuth();
+  const navigate = useNavigate();
+  const allowed = can("users.manage");
+  useEffect(() => {
+    if (!authLoading && !allowed) void navigate({ to: "/dashboard", replace: true });
+  }, [authLoading, allowed, navigate]);
+
   const [createOpen, setCreateOpen] = useState(false);
   const [deleting, setDeleting] = useState<AppUser | null>(null);
   const [editing, setEditing] = useState<AppUser | null>(null);
 
-  const { data: users, isLoading } = useUsersList();
+  const { data: users, isLoading } = useUsersList(allowed);
   const updateRole = useUpdateUserRole();
   const toggleActive = useToggleUserActive();
   const deleteUser = useDeleteUser();
@@ -81,6 +87,8 @@ function UsuariosPage() {
       setDeleting(null);
     }
   };
+
+  if (!allowed) return null;
 
   return (
     <AppShell

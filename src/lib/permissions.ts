@@ -58,7 +58,6 @@ const ADMIN: Permission[] = [
   "cash.close_any",
   "reports.view",
   "settings.manage",
-  "users.manage",
   "promotions.manage",
   "stores.manage",
   "categories.manage",
@@ -68,7 +67,8 @@ const ADMIN: Permission[] = [
 export const ROLE_PERMISSIONS: Record<AppRole, Permission[]> = {
   vendedor: VENDEDOR,
   admin: ADMIN,
-  super_admin: ADMIN,
+  // Ver y administrar usuarios es exclusivo del Super Administrador.
+  super_admin: [...ADMIN, "users.manage"],
 };
 
 export function roleHasPermission(role: AppRole | null, permission: Permission): boolean {

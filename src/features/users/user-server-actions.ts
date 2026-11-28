@@ -7,14 +7,16 @@ async function requireAdmin(accessToken: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   const { data: callerData, error: callerError } = await supabaseAdmin.auth.getUser(accessToken);
-  if (callerError || !callerData.user) throw new Error("Sesión inválida. Inicie sesión nuevamente.");
+  if (callerError || !callerData.user)
+    throw new Error("Sesión inválida. Inicie sesión nuevamente.");
 
   const { data: callerRoles } = await supabaseAdmin
     .from("user_roles")
     .select("role")
     .eq("user_id", callerData.user.id);
-  const isAdmin = (callerRoles ?? []).some((r) => r.role === "admin" || r.role === "super_admin");
-  if (!isAdmin) throw new Error("No tiene permisos para administrar usuarios");
+  // Ver, crear y editar usuarios es exclusivo del Super Administrador.
+  const isSuper = (callerRoles ?? []).some((r) => r.role === "super_admin");
+  if (!isSuper) throw new Error("Solo un Super Administrador puede administrar usuarios");
 
   const callerIsSuper = (callerRoles ?? []).some((r) => r.role === "super_admin");
   return { supabaseAdmin, caller: callerData.user, callerIsSuper };
@@ -22,13 +24,16 @@ async function requireAdmin(accessToken: string) {
 
 /** Creates a login (auth.users) + profile + role for a new team member. Admin-only. */
 export const createUserAccount = createServerFn({ method: "POST" })
-  .validator((data: unknown) => data as {
-    accessToken: string;
-    email: string;
-    password: string;
-    fullName: string;
-    role: AppRole;
-  })
+  .validator(
+    (data: unknown) =>
+      data as {
+        accessToken: string;
+        email: string;
+        password: string;
+        fullName: string;
+        role: AppRole;
+      },
+  )
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await requireAdmin(data.accessToken);
 

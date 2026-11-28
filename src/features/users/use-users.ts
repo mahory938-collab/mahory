@@ -19,9 +19,10 @@ export type AppUser = {
   role: AppRole | null;
 };
 
-export function useUsersList() {
+export function useUsersList(enabled = true) {
   return useQuery({
     queryKey: ["users", "list"],
+    enabled,
     queryFn: async () => {
       const [profilesRes, rolesRes] = await Promise.all([
         supabase
@@ -53,7 +54,12 @@ async function getAccessToken(): Promise<string> {
 export function useCreateUser() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { email: string; password: string; fullName: string; role: AppRole }) => {
+    mutationFn: async (input: {
+      email: string;
+      password: string;
+      fullName: string;
+      role: AppRole;
+    }) => {
       const accessToken = await getAccessToken();
       return createUserAccount({ data: { accessToken, ...input } });
     },
