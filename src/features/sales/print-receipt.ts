@@ -1,4 +1,5 @@
 import type { SaleDetail } from "@/features/sales/use-sales";
+import { printAsRoll } from "@/lib/print-roll";
 import type { StoreInfo } from "@/features/sales/use-store-info";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 
@@ -11,10 +12,7 @@ const PAYMENT_LABELS: Record<string, string> = {
 };
 
 function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 /** Opens a print-ready receipt in a new window (thermal 58mm/80mm style). */
@@ -111,6 +109,5 @@ export function printReceipt(
     </html>
   `);
   win.document.close();
-  win.focus();
-  win.print();
+  printAsRoll(win, widthMm);
 }

@@ -1,4 +1,5 @@
 import type { PaymentMethodBreakdown } from "@/features/cash/use-cash";
+import { printAsRoll } from "@/lib/print-roll";
 import type { StoreInfo } from "@/features/sales/use-store-info";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 
@@ -114,6 +115,5 @@ export function printCashClose(
     </html>
   `);
   win.document.close();
-  win.focus();
-  win.print();
+  printAsRoll(win, widthMm);
 }
