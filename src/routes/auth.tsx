@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { accountQueryKey, fetchAccount } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { takeLogoutReason } from "@/lib/logout-reason";
 import { runCleanupNow } from "@/lib/startup-cleanup";
 
 export const Route = createFileRoute("/auth")({
@@ -49,6 +50,12 @@ function AuthPage() {
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<Mode>("signin");
   const [emailSent, setEmailSent] = useState(false);
+  // Si la app cerró la sesión sola, se explica aquí por qué (una sola vez).
+  const [logoutReason, setLogoutReasonText] = useState<string | null>(null);
+  useEffect(() => {
+    const reason = takeLogoutReason();
+    if (reason) setLogoutReasonText(reason);
+  }, []);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -172,6 +179,13 @@ function AuthPage() {
           <div className="mb-8 lg:hidden">
             <img src="/logo-mahory.png" alt="Mahory Kids" className="size-28 object-contain" />
           </div>
+
+          {logoutReason && (
+            <div className="mb-4 rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs">
+              <p className="font-medium text-foreground">Su sesión se cerró. Vuelva a ingresar.</p>
+              <p className="mt-1 break-words text-muted-foreground">Motivo: {logoutReason}</p>
+            </div>
+          )}
 
           <h1 className="font-display text-2xl font-semibold">
             {mode === "signin" ? "Iniciar sesión" : "Crear cuenta"}

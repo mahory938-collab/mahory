@@ -21,6 +21,7 @@ import { useBarcodeWedge } from "@/features/pos/use-barcode-wedge";
 import { useAuth, useSignOut } from "@/hooks/use-auth";
 import { useTheme } from "@/hooks/use-theme";
 import { ROLE_LABELS } from "@/lib/permissions";
+import { setLogoutReason } from "@/lib/logout-reason";
 import { resetLocalSession } from "@/lib/session-reset";
 import { cn } from "@/lib/utils";
 
@@ -214,6 +215,7 @@ function AccountRecovery({ error, onSignOut }: { error: string | null; onSignOut
       } catch {
         // almacenamiento no disponible
       }
+      setLogoutReason(`No se pudo cargar la cuenta${error ? `: ${error}` : ""}`);
       void resetLocalSession();
     }, 5000);
     return () => {

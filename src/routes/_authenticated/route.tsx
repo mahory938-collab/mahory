@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
 import { supabase } from "@/integrations/supabase/client";
+import { setLogoutReason } from "@/lib/logout-reason";
 
 /**
  * Pantallas con sesión iniciada. Solo en el navegador, porque la sesión de Supabase vive en
@@ -20,6 +21,13 @@ export const Route = createFileRoute("/_authenticated")({
     if (error) {
       const status = (error as { status?: number }).status;
       if (status === 401 || status === 403) {
+        // Puede ser solo el permiso vencido (o la hora del computador corrida): se intenta
+        // renovar una vez antes de cerrar la sesión.
+        const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
+        if (!refreshError && refreshed.session) return { user: refreshed.session.user };
+        setLogoutReason(
+          `El servidor rechazó la sesión (${status}: ${refreshError?.message ?? error.message})`,
+        );
         await supabase.auth.signOut();
         throw redirect({ to: "/auth" });
       }
@@ -33,6 +41,7 @@ export const Route = createFileRoute("/_authenticated")({
       .eq("id", data.user.id)
       .maybeSingle();
     if (!profileError && profile && !profile.is_active) {
+      setLogoutReason("El usuario está desactivado");
       await supabase.auth.signOut();
       throw redirect({ to: "/auth" });
     }

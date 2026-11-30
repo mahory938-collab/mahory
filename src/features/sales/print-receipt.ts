@@ -84,8 +84,9 @@ export function printReceipt(
   out.push(line);
   out.push(`<b>${escapeHtml(`Venta #${sale.number}`)}</b>`);
   out.push(escapeHtml(`Fecha: ${date}`));
-  if (sale.customer_name)
-    wrap(`Cliente: ${sale.customer_name}`).forEach((l) => out.push(escapeHtml(l)));
+  wrap(`Cliente: ${sale.customer_name?.trim() || "Consumidor final"}`).forEach((l) =>
+    out.push(escapeHtml(l)),
+  );
   if (sale.cashier_name)
     wrap(`Atendió: ${sale.cashier_name}`).forEach((l) => out.push(escapeHtml(l)));
   if (sale.delivery_type === "domicilio") {

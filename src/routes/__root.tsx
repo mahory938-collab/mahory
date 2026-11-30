@@ -1,3 +1,4 @@
+import "@/lib/translate-guard";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -166,11 +167,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // La app está en español. Antes decía "en" (inglés) y Chrome ofrecía/aplicaba la traducción
+    // automática: el traductor cambia el texto de la página por debajo y, al cambiar algo en
+    // pantalla (por ejemplo la forma de pago), React falla y sale "Esta pantalla no cargó".
+    // translate="no" y la meta de Google impiden que la traduzca.
+    <html lang="es" translate="no">
       <head>
+        <meta name="google" content="notranslate" />
         <HeadContent />
       </head>
-      <body>
+      <body className="notranslate">
         {children}
         <Scripts />
       </body>
